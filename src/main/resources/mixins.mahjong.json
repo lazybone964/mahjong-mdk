@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.lazybones.mahjong.mixin",
+  "refmap": "mixins.mahjong.refmap.json",
+  "mixins": [
+    "MixinAgeableEntityTiao7",
+    "MixinCropBlockTiao7",
+    "MixinMerchantOfferTiao9"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

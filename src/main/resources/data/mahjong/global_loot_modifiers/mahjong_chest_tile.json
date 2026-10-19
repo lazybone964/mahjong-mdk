@@ -1,0 +1,9 @@
+{
+  "conditions": [
+    {
+      "condition": "minecraft:loot_table_id",
+      "loot_table_id": "#minecraft:chests"
+    }
+  ],
+  "type": "mahjong:mahjong_chest_tile"
+}

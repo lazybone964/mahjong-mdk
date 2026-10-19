@@ -1,0 +1,6 @@
+{
+  "icon": "mahjong:slot/mahjong_hand",
+  "order": 100,
+  "render_toggle": true,
+  "size": 18
+}
