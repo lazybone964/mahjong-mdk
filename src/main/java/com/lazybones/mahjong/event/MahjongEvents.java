@@ -202,6 +202,21 @@ public class MahjongEvents {
         nbt.putInt(NBT_KANG_COUNT,0);
     }
 
+    /**
+     * 解析"当前正在查看/进行村民交易的玩家"。
+     * 服务端由 PlayerContainerEvent.Open 写入 ThreadLocal；客户端没有该事件，
+     * 且 MerchantOffer 的底价是客户端本地重算的，所以客户端退回本地玩家，
+     * 否则九条的打折只会在服务端生效、界面永远显示原价。
+     */
+    public static Player getMerchantViewer(){
+        Player trading = CURRENT_MERCHANT_PLAYER.get();
+        if(trading != null) return trading;
+        if(net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()){
+            return com.lazybones.mahjong.client.MahjongClientHooks.getLocalPlayer();
+        }
+        return null;
+    }
+
     //==== 属性清理工具 ====
     private static void clearSetTiaoAttributes(Player player){
         var spd = player.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -513,10 +528,15 @@ public class MahjongEvents {
         //北风 bei 受击开启护盾
         if (eq.contains("bei")) {
             int cd = nbt.getInt("mahjong_feng_bei_cd");
+            int shieldTick = nbt.getInt("mahjong_fengbei_shield");
             boolean bigFour = checkHasAllTiles(eq, SET_BIG_FOUR);
             int beiCdMax = bigFour ? 100 : 140;
             int shieldMaxTick = bigFour ?90 :70;
-            if (cd <= 0) {
+            if (shieldTick > 0) {
+                //护盾持续期内，每一次受击都享受15%减伤
+                dmg *= 0.85F;
+            } else if (cd <= 0) {
+                //护盾已结束且冷却就绪，触发新护盾
                 dmg *= 0.85F;
                 nbt.putInt("mahjong_feng_bei_cd", beiCdMax);
                 nbt.putInt("mahjong_fengbei_shield", shieldMaxTick);
@@ -596,6 +616,11 @@ public class MahjongEvents {
             //南风 nan：每层炽焰+5%全伤害
             int nanStack = attacker.getPersistentData().getInt("mahjong_nan_stack");
             if(nanStack > 0) dmg *= (1.0F + nanStack * 0.05F);
+            //五万 wan_5：战意每层+6%近战伤害（仅近战，投射物不吃）
+            int wan5Stack = attacker.getPersistentData().getInt("mahjong_wan5_stack");
+            if(eqAttacker.contains("wan_5") && wan5Stack > 0 && source.getDirectEntity() == attacker){
+                dmg *= (1.0F + wan5Stack * 0.06F);
+            }
             //西风 xi：投射物伤害+20%
             if(eqAttacker.contains("xi") && source.getDirectEntity() instanceof Projectile) dmg *=1.20F;
             //碰杠伤害倍率
@@ -653,11 +678,15 @@ public class MahjongEvents {
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, slowTick, 3));
             }
         }
-        //南风 nan：命中计数
+        //南风 nan：命中计数，每3次命中叠一层炽焰
         if (tileIds.contains("nan")) {
-            int stack = nbt.getInt("mahjong_nan_stack");
-            stack = Math.min(stack + 1, 5);
-            nbt.putInt("mahjong_nan_stack", stack);
+            int hits = nbt.getInt("mahjong_nan_hits") + 1;
+            if (hits >= 3) {
+                hits = 0;
+                int stack = Math.min(nbt.getInt("mahjong_nan_stack") + 1, 5);
+                nbt.putInt("mahjong_nan_stack", stack);
+            }
+            nbt.putInt("mahjong_nan_hits", hits);
             nbt.putInt("mahjong_nan_nohit", 100);
         }
         //二万 wan_2 施加破甲标记2.5秒50tick
@@ -765,10 +794,10 @@ public class MahjongEvents {
                 speed /= 0.3F;
             }
         }
-        //条子成套：额外挖掘速度 +20%
+        //条子成套：额外挖掘速度 +120%（与界面说明一致）
         boolean hasTiaoFull = checkHasAllTiles(tileIds, SET_TIAO_FULL);
         if(hasTiaoFull){
-            speed *= 1.20F;
+            speed *= 2.20F;
         }
         event.setNewSpeed(speed);
     }

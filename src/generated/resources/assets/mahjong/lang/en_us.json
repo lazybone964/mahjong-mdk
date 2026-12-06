@@ -48,6 +48,8 @@
   "item.mahjong.xi": "West Wind",
   "item.mahjong.zhong": "Red Dragon",
   "itemGroup.mahjong.mahjong_tab": "Mahjong",
+  "key.categories.mahjong": "Mahjong",
+  "key.mahjong.open_status": "Open Mahjong Status",
   "tooltip.mahjong.bai": "Blocks fatal damage every 45s, sets health to 1 on trigger",
   "tooltip.mahjong.bei": "On‑hit gain 15% damage reduction for 3.5s, 7s cooldown",
   "tooltip.mahjong.dong": "20% knockback + Slowness IV 3s on melee‑hit, reduced knockback for large mobs",

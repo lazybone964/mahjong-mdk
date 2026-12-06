@@ -6,7 +6,8 @@
   "mixins": [
     "MixinAgeableEntityTiao7",
     "MixinCropBlockTiao7",
-    "MixinMerchantOfferTiao9"
+    "MixinMerchantOfferTiao9",
+    "MixinSaplingBlockTiao7"
   ],
   "injectors": {
     "defaultRequire": 1

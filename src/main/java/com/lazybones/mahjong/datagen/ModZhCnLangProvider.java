@@ -117,5 +117,8 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add("effect.mahjong.armor_break.description", "护甲韧性降低30%，受到物理伤害提高");
         add("effect.mahjong.corrode.description", "受到所有伤害增加15%");
         add("tooltip.mahjong.status_button","麻将装备状态");
+        //按键绑定
+        add("key.categories.mahjong", "麻将");
+        add("key.mahjong.open_status", "打开麻将装备状态");
     }
 }

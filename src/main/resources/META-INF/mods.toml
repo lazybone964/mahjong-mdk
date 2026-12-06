@@ -73,8 +73,9 @@ description='''${mod_description}'''
     versionRange="[5.0.0,)"
     ordering="NONE"
     side="BOTH"
-[[mods.mahjong.mixins]]
-    config = "mixins.mahjong.json"
+
+# Mixin 配置通过构建脚本里的 MixinGradle（mixin { config ... }）写入 jar 的 MixinConfigs 清单属性，
+# 这里不再使用无效的 [[mods.mahjong.mixins]] 嵌套写法。
 
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't

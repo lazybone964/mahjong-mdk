@@ -48,6 +48,8 @@
   "item.mahjong.xi": "西风",
   "item.mahjong.zhong": "红中",
   "itemGroup.mahjong.mahjong_tab": "麻将",
+  "key.categories.mahjong": "麻将",
+  "key.mahjong.open_status": "打开麻将装备状态",
   "tooltip.mahjong.bai": "每45秒抵挡一次致命伤害，触发后将血量锁至1点",
   "tooltip.mahjong.bei": "受到攻击获得朔风护盾：15%伤害减免，持续3.5秒；能力拥有7秒冷却",
   "tooltip.mahjong.dong": "近战命中20%概率击退敌人，并施加3秒缓慢IV；大型生物击退力度减半",

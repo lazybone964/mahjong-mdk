@@ -46,22 +46,22 @@ public class MahjongHuUtil {
         //过滤掉0计数
         cnt.entrySet().removeIf(e->e.getValue()<=0);
 
-        boolean isXiaoQiDui = checkXiaoQiDui(new HashMap<>(cnt));
-        if(isXiaoQiDui){
+        if(checkXiaoQiDui(new HashMap<>(cnt))){
             ret.add(HuType.XIAO_QI_DUI);
         }
 
-        //4面子+1将标准胡牌
-        boolean baseHu = tryCheckBaseHu(new HashMap<>(cnt));
-        if(baseHu){
+        // ---------- 条件型番种：凑齐对应刻/杠即成立，不要求整手14张成立 ----------
+        if(checkDaSiXi(cnt)) ret.add(HuType.DA_SI_XI);
+        if(checkXiaoSiXi(cnt)) ret.add(HuType.XIAO_SI_XI);
+        if(checkDaYuanSan(cnt)) ret.add(HuType.DA_YUAN_SAN);
+
+        // ---------- 手牌型番种：需要 4面子+1将 整手成立（杠按4张算一个面子） ----------
+        if(tryCheckBaseHu(new HashMap<>(cnt))){
             //平胡基础
             ret.add(HuType.PING_HU);
             if(checkDuiDuiHu(new HashMap<>(cnt))) ret.add(HuType.DUI_DUI_HU);
             if(checkQingYiSe(new HashMap<>(cnt))) ret.add(HuType.QING_YI_SE);
             if(checkHunYiSe(new HashMap<>(cnt))) ret.add(HuType.HUN_YI_SE);
-            if(checkDaYuanSan(new HashMap<>(cnt))) ret.add(HuType.DA_YUAN_SAN);
-            if(checkXiaoSiXi(new HashMap<>(cnt))) ret.add(HuType.XIAO_SI_XI);
-            if(checkDaSiXi(new HashMap<>(cnt))) ret.add(HuType.DA_SI_XI);
             if(checkZiYiSe(new HashMap<>(cnt))) ret.add(HuType.ZI_YI_SE);
         }
         return ret;
@@ -89,8 +89,8 @@ public class MahjongHuUtil {
             if(cnt.getOrDefault(jiangTile,0)>=2){
                 cnt.put(jiangTile, cnt.get(jiangTile)-2);
                 if(cnt.get(jiangTile)==0) cnt.remove(jiangTile);
-                //剩下的全部消面子(刻/顺)
-                if(tryClearMianZi(cnt)){
+                //剩下的全部消面子(刻/顺/杠)，必须是4个面子
+                if(tryClearMianZi(cnt, 4)){
                     return true;
                 }
             }
@@ -98,17 +98,27 @@ public class MahjongHuUtil {
         return false;
     }
 
-    /** 递归：消面子，全部消完返回true；优先消刻子，再消顺子 */
-    private static boolean tryClearMianZi(Map<String,Integer> cnt){
-        if(cnt.isEmpty()) return true;
-        String first = cnt.keySet().iterator().next();
+    /** 递归：消面子，恰好消掉 need 个面子且不剩牌才算成立；优先刻子，再杠，再顺子 */
+    private static boolean tryClearMianZi(Map<String,Integer> cnt, int need){
+        if(cnt.isEmpty()) return need == 0;
+        if(need <= 0) return false;
+        //关键：必须从“最小的那张牌”起手穷举。它一定属于某个面子，
+        //要么做刻/杠，要么做顺子的头，否则整手不可能胡。
+        String first = Collections.min(cnt.keySet(), Comparator.comparingInt(MahjongHuUtil::tileRank));
         int num = cnt.get(first);
         //优先刻子：消耗3张
         if(num >=3){
             Map<String,Integer> next = new HashMap<>(cnt);
             next.put(first, next.get(first)-3);
             if(next.get(first)==0) next.remove(first);
-            if(tryClearMianZi(next)) return true;
+            if(tryClearMianZi(next, need-1)) return true;
+        }
+        //杠：4张同牌也当一个面子（否则四张的牌永远消不干净）
+        if(num >=4){
+            Map<String,Integer> next = new HashMap<>(cnt);
+            next.put(first, next.get(first)-4);
+            if(next.get(first)==0) next.remove(first);
+            if(tryClearMianZi(next, need-1)) return true;
         }
         //尝试顺子，只允许万/筒/条序数牌；字牌不能顺子
         if(isShuPai(first)){
@@ -120,10 +130,21 @@ public class MahjongHuUtil {
                 decr(next,first);
                 decr(next,t1);
                 decr(next,t2);
-                if(tryClearMianZi(next)) return true;
+                if(tryClearMianZi(next, need-1)) return true;
             }
         }
         return false;
+    }
+
+    private static final List<String> ZI_ORDER = List.of("dong","nan","xi","bei","zhong","fa","bai");
+
+    /** 排序权重：万 < 筒 < 条 < 字 */
+    private static int tileRank(String id){
+        if(id.startsWith("wan_")) return getNum(id);
+        if(id.startsWith("tong_")) return 100 + getNum(id);
+        if(id.startsWith("tiao_")) return 200 + getNum(id);
+        int i = ZI_ORDER.indexOf(id);
+        return 300 + (i < 0 ? 99 : i);
     }
 
     private static void decr(Map<String,Integer> map,String tile){
@@ -161,8 +182,9 @@ public class MahjongHuUtil {
     }
     private static boolean allIsKeZi(Map<String,Integer> cnt){
         if(cnt.isEmpty()) return true;
+        // 3张=刻子，4张=杠，两者都算“面子”，不允许出现2张或1张的零头
         for(int v: cnt.values()){
-            if(v%3 !=0) return false;
+            if(v != 3 && v != 4) return false;
         }
         return true;
     }
@@ -193,26 +215,23 @@ public class MahjongHuUtil {
         return suit != null;
     }
 
-    /** 大三元：中、发、白全部≥3张（刻子） */
+    /** 大三元：中、发、白全部≥3张（刻/杠），条件型番种，不要求整手成立 */
     private static boolean checkDaYuanSan(Map<String,Integer> cnt){
-        if(!tryCheckBaseHu(cnt)) return false;
         return cnt.getOrDefault("zhong",0)>=3
                 && cnt.getOrDefault("fa",0)>=3
                 && cnt.getOrDefault("bai",0)>=3;
     }
 
-    /** 大四喜：东南西北四风全部≥3张刻子 */
+    /** 大四喜：东南西北四风全部≥3张（刻/杠），条件型番种，不要求整手成立 */
     private static boolean checkDaSiXi(Map<String,Integer> cnt){
-        if(!tryCheckBaseHu(cnt)) return false;
         return cnt.getOrDefault("dong",0)>=3
                 && cnt.getOrDefault("nan",0)>=3
                 && cnt.getOrDefault("xi",0)>=3
                 && cnt.getOrDefault("bei",0)>=3;
     }
 
-    /** 小四喜：四风3个刻子，剩下1个风做将(=2张) */
+    /** 小四喜：四风3个刻/杠，剩下1个风做将(=2张)，条件型番种 */
     private static boolean checkXiaoSiXi(Map<String,Integer> cnt){
-        if(!tryCheckBaseHu(cnt)) return false;
         int keCount=0;
         int jiangWind=0;
         for(String f : FENG){
