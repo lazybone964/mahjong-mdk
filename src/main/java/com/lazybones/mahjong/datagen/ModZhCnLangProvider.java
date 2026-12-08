@@ -13,6 +13,11 @@ public class ModZhCnLangProvider extends LanguageProvider {
     protected void addTranslations() {
         add("tooltip.mahjong.tile_hint", "麻将牌，放入麻将手牌饰品槽生效");
         add("curios.identifier.mahjong_hand", "麻将手牌槽");
+        add("curios.modifiers.mahjong_hand", "佩戴麻将手牌时：");
+        add("curios.mahjong_hand", "麻将手牌");
+        add("tag.item.curios.mahjong_hand", "麻将手牌");
+        add("gui.jei.category.tagInformation.mahjong_hand", "麻将手牌");
+        add("jei.mahjong.pattern", "麻将牌型图鉴");
 
         //===== 物品名称 =====
         //万子
@@ -116,7 +121,6 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add("effect.mahjong.corrode", "蚀骨");
         add("effect.mahjong.armor_break.description", "护甲韧性降低30%，受到物理伤害提高");
         add("effect.mahjong.corrode.description", "受到所有伤害增加15%");
-        add("tooltip.mahjong.status_button","麻将装备状态");
         //按键绑定
         add("key.categories.mahjong", "麻将");
         add("key.mahjong.open_status", "打开麻将装备状态");

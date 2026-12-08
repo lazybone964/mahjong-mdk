@@ -17,7 +17,15 @@ public class MahjongHuUtil {
         DA_YUAN_SAN("dayuansan"),
         XIAO_SI_XI("xiaosixi"),
         DA_SI_XI("dasixi"),
-        ZI_YI_SE("ziyise");
+        ZI_YI_SE("ziyise"),
+        SHI_SAN_YAO("shisanyao"),
+        JIU_LIAN("jiulian"),
+        QING_LONG("qinglong"),
+        SAN_SE_TONG_SHUN("sansetongshun"),
+        DUAN_YAO("duanyao"),
+        LV_YI_SE("lvyise"),
+        XIAO_SAN_YUAN("xiaosanyuan"),
+        SI_GANG("sigangzi");
 
         public final String key;
         HuType(String key) { this.key = key; }
@@ -50,10 +58,18 @@ public class MahjongHuUtil {
             ret.add(HuType.XIAO_QI_DUI);
         }
 
-        // ---------- 条件型番种：凑齐对应刻/杠即成立，不要求整手14张成立 ----------
+        // ---------- 条件型番种：凑齐对应牌即成立，不要求整手14张成立 ----------
         if(checkDaSiXi(cnt)) ret.add(HuType.DA_SI_XI);
         if(checkXiaoSiXi(cnt)) ret.add(HuType.XIAO_SI_XI);
         if(checkDaYuanSan(cnt)) ret.add(HuType.DA_YUAN_SAN);
+        if(checkShiSanYao(cnt)) ret.add(HuType.SHI_SAN_YAO);
+        if(checkJiuLian(cnt)) ret.add(HuType.JIU_LIAN);
+        if(checkQingLong(cnt)) ret.add(HuType.QING_LONG);
+        if(checkSanSeTongShun(cnt)) ret.add(HuType.SAN_SE_TONG_SHUN);
+        if(checkDuanYao(cnt)) ret.add(HuType.DUAN_YAO);
+        if(checkLvYiSe(cnt)) ret.add(HuType.LV_YI_SE);
+        if(checkXiaoSanYuan(cnt)) ret.add(HuType.XIAO_SAN_YUAN);
+        if(checkSiGang(cnt)) ret.add(HuType.SI_GANG);
 
         // ---------- 手牌型番种：需要 4面子+1将 整手成立（杠按4张算一个面子） ----------
         if(tryCheckBaseHu(new HashMap<>(cnt))){
@@ -249,5 +265,116 @@ public class MahjongHuUtil {
             if(isShuPai(tid)) return false;
         }
         return true;
+    }
+
+    // ====================== 新增条件型番种 ======================
+
+    /** 十三种幺九字牌：万/筒/条 的 1、9 + 东南西北中发白 */
+    private static final Set<String> YAO_JIU = Set.of(
+            "wan_1","wan_9","tong_1","tong_9","tiao_1","tiao_9",
+            "dong","nan","xi","bei","zhong","fa","bai");
+
+    /** 绿一色用牌：条子 2/3/4/6/8 与发财 */
+    private static final Set<String> LV_CAI = Set.of("tiao_2","tiao_3","tiao_4","tiao_6","tiao_8","fa");
+
+    private static final String[] SUITS = {"wan","tong","tiao"};
+
+    /** 十三幺：十三种幺九字牌各至少 1 张 */
+    private static boolean checkShiSanYao(Map<String,Integer> cnt){
+        for(String t : YAO_JIU){
+            if(cnt.getOrDefault(t,0) < 1) return false;
+        }
+        return true;
+    }
+
+    /** 九莲宝灯：同一花色 1、9 各 3 张，2–8 各至少 1 张 */
+    private static boolean checkJiuLian(Map<String,Integer> cnt){
+        for(String suit : SUITS){
+            boolean ok = true;
+            for(int n = 1; n <= 9; n++){
+                int c = cnt.getOrDefault(suit + "_" + n, 0);
+                int need = (n == 1 || n == 9) ? 3 : 1;
+                if(c < need){ ok = false; break; }
+            }
+            if(ok) return true;
+        }
+        return false;
+    }
+
+    /** 清龙（一气通贯）：同一花色 1–9 各至少 1 张 */
+    private static boolean checkQingLong(Map<String,Integer> cnt){
+        for(String suit : SUITS){
+            boolean ok = true;
+            for(int n = 1; n <= 9; n++){
+                if(cnt.getOrDefault(suit + "_" + n, 0) < 1){ ok = false; break; }
+            }
+            if(ok) return true;
+        }
+        return false;
+    }
+
+    /** 三色同顺：万/筒/条 各有一组相同数字的连续三张 */
+    private static boolean checkSanSeTongShun(Map<String,Integer> cnt){
+        for(int n = 1; n <= 7; n++){
+            boolean ok = true;
+            for(String suit : SUITS){
+                if(cnt.getOrDefault(suit + "_" + n, 0) < 1
+                        || cnt.getOrDefault(suit + "_" + (n + 1), 0) < 1
+                        || cnt.getOrDefault(suit + "_" + (n + 2), 0) < 1){
+                    ok = false;
+                    break;
+                }
+            }
+            if(ok) return true;
+        }
+        return false;
+    }
+
+    /** 断幺九：14 张以上，且全部是 2–8 的序数牌，不含幺九与字牌 */
+    private static boolean checkDuanYao(Map<String,Integer> cnt){
+        int total = 0;
+        for(Map.Entry<String,Integer> e : cnt.entrySet()){
+            int c = e.getValue();
+            if(c <= 0) continue;
+            total += c;
+            String id = e.getKey();
+            if(ZI.contains(id) || !isShuPai(id)) return false;
+            int n = getNum(id);
+            if(n == 1 || n == 9) return false;
+        }
+        return total >= 14;
+    }
+
+    /** 绿一色：14 张以上，且只由条子 2/3/4/6/8 与发财组成 */
+    private static boolean checkLvYiSe(Map<String,Integer> cnt){
+        int total = 0;
+        for(Map.Entry<String,Integer> e : cnt.entrySet()){
+            int c = e.getValue();
+            if(c <= 0) continue;
+            total += c;
+            if(!LV_CAI.contains(e.getKey())) return false;
+        }
+        return total >= 14;
+    }
+
+    /** 小三元：中发白里两组刻/杠 + 一组对子（三大元成立时不算） */
+    private static boolean checkXiaoSanYuan(Map<String,Integer> cnt){
+        String[] arr = {"zhong","fa","bai"};
+        int ke = 0, dui = 0;
+        for(String t : arr){
+            int c = cnt.getOrDefault(t,0);
+            if(c >= 3) ke++;
+            else if(c == 2) dui++;
+        }
+        return ke == 2 && dui == 1;
+    }
+
+    /** 四杠子：至少四种牌各 4 张 */
+    private static boolean checkSiGang(Map<String,Integer> cnt){
+        int gangs = 0;
+        for(int c : cnt.values()){
+            if(c >= 4) gangs++;
+        }
+        return gangs >= 4;
     }
 }

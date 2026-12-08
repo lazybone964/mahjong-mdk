@@ -75,6 +75,13 @@ public class MahjongEvents {
     private static final UUID UUID_HU_DASIXI_MOVE = UUID.fromString("f1000000-0000-4000-c000-000000000004");
     private static final UUID UUID_HU_ZIYISE_HP = UUID.fromString("f1000000-0000-4000-c000-000000000005");
     private static final UUID UUID_HU_ZIYISE_KNOCK = UUID.fromString("f1000000-0000-4000-c000-000000000006");
+    //新增番种
+    private static final UUID UUID_HU_SHISANYAO_HP = UUID.fromString("f1000000-0000-4000-c000-000000000007");
+    private static final UUID UUID_HU_SHISANYAO_KNOCK = UUID.fromString("f1000000-0000-4000-c000-000000000008");
+    private static final UUID UUID_HU_XIAOSANYUAN_HP = UUID.fromString("f1000000-0000-4000-c000-000000000009");
+    private static final UUID UUID_HU_SIGANG_HP = UUID.fromString("f1000000-0000-4000-c000-00000000000a");
+    private static final UUID UUID_HU_SANSETONG_MOVE = UUID.fromString("f1000000-0000-4000-c000-00000000000b");
+    private static final UUID UUID_HU_DUANYAO_ATKSPD = UUID.fromString("f1000000-0000-4000-c000-00000000000c");
     //----- 单牌属性 -----
     private static final UUID UUID_WAN8_MOVE = UUID.fromString("e1000000-0000-4000-b000-000000000008");
     private static final UUID UUID_TONG9_MAXHEALTH = UUID.fromString("e1000000-0000-4000-b000-000000000009");
@@ -230,17 +237,26 @@ public class MahjongEvents {
         var hpAttr = player.getAttribute(Attributes.MAX_HEALTH);
         var moveAttr = player.getAttribute(Attributes.MOVEMENT_SPEED);
         var knockAttr = player.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        var atkSpdAttr = player.getAttribute(Attributes.ATTACK_SPEED);
         if(hpAttr != null){
             hpAttr.removeModifier(UUID_HU_DAYUANSAN_HP);
             hpAttr.removeModifier(UUID_HU_ZIYISE_HP);
+            hpAttr.removeModifier(UUID_HU_SHISANYAO_HP);
+            hpAttr.removeModifier(UUID_HU_XIAOSANYUAN_HP);
+            hpAttr.removeModifier(UUID_HU_SIGANG_HP);
         }
         if(moveAttr != null){
             moveAttr.removeModifier(UUID_HU_HUNYISE_MOVE);
             moveAttr.removeModifier(UUID_HU_XIAOSIXI_MOVE);
             moveAttr.removeModifier(UUID_HU_DASIXI_MOVE);
+            moveAttr.removeModifier(UUID_HU_SANSETONG_MOVE);
         }
         if(knockAttr != null){
             knockAttr.removeModifier(UUID_HU_ZIYISE_KNOCK);
+            knockAttr.removeModifier(UUID_HU_SHISANYAO_KNOCK);
+        }
+        if(atkSpdAttr != null){
+            atkSpdAttr.removeModifier(UUID_HU_DUANYAO_ATKSPD);
         }
     }
 
@@ -484,6 +500,45 @@ public class MahjongEvents {
         if(huSet.contains(MahjongHuUtil.HuType.XIAO_QI_DUI)){
             player.addEffect(new MobEffectInstance(MobEffects.LUCK,40,2,false,false));
         }
+        //十三幺：最大生命+60%，击退抗性+0.5
+        if(huSet.contains(MahjongHuUtil.HuType.SHI_SAN_YAO)){
+            var hp = player.getAttribute(Attributes.MAX_HEALTH);
+            var kr = player.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+            if(hp != null){
+                hp.addTransientModifier(new AttributeModifier(UUID_HU_SHISANYAO_HP,"hu_shisanyao_hp",0.60D, AttributeModifier.Operation.MULTIPLY_TOTAL));
+            }
+            if(kr != null){
+                kr.addTransientModifier(new AttributeModifier(UUID_HU_SHISANYAO_KNOCK,"hu_shisanyao_kr",0.50D, AttributeModifier.Operation.ADDITION));
+            }
+        }
+        //小三元：最大生命+30%
+        if(huSet.contains(MahjongHuUtil.HuType.XIAO_SAN_YUAN)){
+            var hp = player.getAttribute(Attributes.MAX_HEALTH);
+            if(hp != null){
+                hp.addTransientModifier(new AttributeModifier(UUID_HU_XIAOSANYUAN_HP,"hu_xiaosanyuan_hp",0.30D, AttributeModifier.Operation.MULTIPLY_TOTAL));
+            }
+        }
+        //四杠子：最大生命+80%
+        if(huSet.contains(MahjongHuUtil.HuType.SI_GANG)){
+            var hp = player.getAttribute(Attributes.MAX_HEALTH);
+            if(hp != null){
+                hp.addTransientModifier(new AttributeModifier(UUID_HU_SIGANG_HP,"hu_sigang_hp",0.80D, AttributeModifier.Operation.MULTIPLY_TOTAL));
+            }
+        }
+        //三色同顺：移速+12%
+        if(huSet.contains(MahjongHuUtil.HuType.SAN_SE_TONG_SHUN)){
+            var sp = player.getAttribute(Attributes.MOVEMENT_SPEED);
+            if(sp != null){
+                sp.addTransientModifier(new AttributeModifier(UUID_HU_SANSETONG_MOVE,"hu_sansetong_speed",0.12D, AttributeModifier.Operation.MULTIPLY_TOTAL));
+            }
+        }
+        //断幺九：攻击速度+10%
+        if(huSet.contains(MahjongHuUtil.HuType.DUAN_YAO)){
+            var atkSpd = player.getAttribute(Attributes.ATTACK_SPEED);
+            if(atkSpd != null){
+                atkSpd.addTransientModifier(new AttributeModifier(UUID_HU_DUANYAO_ATKSPD,"hu_duanyao_atkspd",0.10D, AttributeModifier.Operation.MULTIPLY_TOTAL));
+            }
+        }
     }
 
     @SubscribeEvent
@@ -585,6 +640,7 @@ public class MahjongEvents {
         if(huActive.contains("qingyise")) resistMul *=0.60F;
         if(huActive.contains("dasixi")) resistMul *=0.78F;
         if(huActive.contains("ziyise")) resistMul *=0.65F;
+        if(huActive.contains("sigangzi")) resistMul *=0.75F;
         dmg *= resistMul;
         event.setAmount(dmg);
     }
@@ -640,6 +696,13 @@ public class MahjongEvents {
             if(huActive.contains("xiaosixi")) atkMul *=1.30F;
             if(huActive.contains("dasixi")) atkMul *=1.90F;
             if(huActive.contains("ziyise")) atkMul *=2.00F;
+            if(huActive.contains("shisanyao")) atkMul *=2.10F;
+            if(huActive.contains("jiulian")) atkMul *=2.20F;
+            if(huActive.contains("qinglong")) atkMul *=1.45F;
+            if(huActive.contains("sansetongshun")) atkMul *=1.30F;
+            if(huActive.contains("duanyao")) atkMul *=1.22F;
+            if(huActive.contains("lvyise")) atkMul *=1.35F;
+            if(huActive.contains("xiaosanyuan")) atkMul *=1.18F;
             dmg *= atkMul;
             event.setAmount(dmg);
         }
@@ -697,6 +760,11 @@ public class MahjongEvents {
         //红中 zhong：5%概率点燃目标3秒
         if (tileIds.contains("zhong") && player.getRandom().nextFloat() <= 0.05F) {
             target.setSecondsOnFire(3);
+        }
+        //胡牌绿一色：命中附加中毒II 3秒
+        String huRawA = nbt.getString(NBT_HU_ACTIVE);
+        if (huRawA.contains("lvyise")) {
+            target.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 1, false, false));
         }
     }
 
@@ -863,6 +931,19 @@ public class MahjongEvents {
         if(equipped.contains("wan_7") && event.isVanillaCritical()){
             float oldMul = event.getDamageModifier();
             event.setDamageModifier(oldMul + 0.25F);
+        }
+        //胡牌番种：九莲宝灯暴击几率+25%、清龙暴击伤害+30%
+        String huRawC = player.getPersistentData().getString(NBT_HU_ACTIVE);
+        if(!huRawC.isEmpty()){
+            Set<String> huActiveC = new HashSet<>(Arrays.asList(huRawC.split(",")));
+            if(huActiveC.contains("qinglong") && event.isVanillaCritical()){
+                event.setDamageModifier(event.getDamageModifier() + 0.30F);
+            }
+            if(huActiveC.contains("jiulian") && !event.isVanillaCritical()){
+                if(player.getRandom().nextFloat() <= 0.25F){
+                    event.setResult(Event.Result.ALLOW);
+                }
+            }
         }
     }
 

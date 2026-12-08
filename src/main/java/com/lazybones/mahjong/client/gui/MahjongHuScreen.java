@@ -175,6 +175,14 @@ public class MahjongHuScreen extends Screen {
             case "xiaosixi" -> "• 小四喜：伤害+30%，移速+20%";
             case "dasixi" -> "• 大四喜：伤害+90%，减伤22%，移速+25%";
             case "ziyise" -> "• 字一色：伤害+100%，减伤35%，生命+40%，击退抗性+0.4";
+            case "shisanyao" -> "• 十三幺：伤害+110%，生命+60%，击退抗性+0.5";
+            case "jiulian" -> "• 九莲宝灯：伤害+120%，暴击率+25%";
+            case "qinglong" -> "• 清龙：伤害+45%，暴击伤害+30%";
+            case "sansetongshun" -> "• 三色同顺：伤害+30%，移速+12%";
+            case "duanyao" -> "• 断幺九：伤害+22%，攻击速度+10%";
+            case "lvyise" -> "• 绿一色：伤害+35%，命中附中毒II";
+            case "xiaosanyuan" -> "• 小三元：伤害+18%，生命+30%";
+            case "sigangzi" -> "• 四杠子：生命+80%，减伤25%";
             default -> "• " + key;
         };
     }

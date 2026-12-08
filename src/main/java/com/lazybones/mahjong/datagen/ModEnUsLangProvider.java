@@ -13,6 +13,11 @@ public class ModEnUsLangProvider extends LanguageProvider {
     protected void addTranslations() {
         add("tooltip.mahjong.tile_hint", "Mahjong tile, place into mahjong‑hand curios slot");
         add("curios.identifier.mahjong_hand", "Mahjong Hand");
+        add("curios.modifiers.mahjong_hand", "When worn as Mahjong Hand:");
+        add("curios.mahjong_hand", "Mahjong Hand");
+        add("tag.item.curios.mahjong_hand", "Mahjong Hand");
+        add("gui.jei.category.tagInformation.mahjong_hand", "Mahjong Hand");
+        add("jei.mahjong.pattern", "Mahjong Pattern Guide");
 
         //万子 Wan
         add("item.mahjong.wan_1", "1‑Man");
@@ -108,7 +113,6 @@ public class ModEnUsLangProvider extends LanguageProvider {
         add("effect.mahjong.corrode", "Corrode");
         add("effect.mahjong.armor_break.description", "Reduces armor toughness by 30%, incoming physical damage increased");
         add("effect.mahjong.corrode.description", "Take 15% extra damage from all sources");
-        add("tooltip.mahjong.status_button","Mahjong Status");
         //Key bindings
         add("key.categories.mahjong", "Mahjong");
         add("key.mahjong.open_status", "Open Mahjong Status");
